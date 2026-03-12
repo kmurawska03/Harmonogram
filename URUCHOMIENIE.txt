@@ -1,0 +1,43 @@
+W celu uruchomienia aplikacji REACT z serwerem node.js lokalnie należy wykonać następujące kroki:
+
+1. Postawienie bazy danych
+	Aktualnie projekt zawiera dane do logowania na istniejącą już bazę na serwisie Tembo.
+	W przypadku niedostępności tej bazy należy utworzyć nową bazę aby uzyskać poprawną funkcjonalność aplikacji.
+	Wymagane jest postawienie bazy danych PostgreSQL.
+	Do utworzenie funkcjonalnej bazy należy wykonać plik "database.sql" załączony do głównego folderu projektu.
+
+
+2. Ustalenie połączenia (w przypadku utworzenia nowej bazy)
+	Należy zedydować plik .env znajdujący się w folderze backend. /backend/.env
+	Wymagane jest podanie następujących danych do połączenia z nowo utworzoną bazą:
+		DB_USER = 'user'
+		DB_PASSWORD = 'password'
+		DB_HOST = 'host'
+		DB_PORT = 'port'
+		DB_DATABASE = 'database'
+
+
+3. Instalacja node.js
+	Do uruchomienia aplikacji niezbędny będzie pakiet node.js. Należy wykonać następujące kroki w celu ich instalacji:
+
+		- Odwiedzenie oficjalnej strony Node.js - https://nodejs.org.
+
+		- Pobranie odpowiedniej wersji instalatora Node.js dla systemu operacyjnego - LTS (Wersja stabilna)
+
+		- Uruchomienie instalatora:
+		Na Windows lub macOS - executable
+		Na Linuxie - Można zainstalować Node.js używając menedżera pakietów, np. apt na Ubuntu lub yum na Fedory:
+			sudo apt update
+			sudo apt install nodejs npm
+
+	Dobrze jest zweryfikować poprawność zainstalowania pakietów komendami:
+		node -v
+		npm -v
+
+
+4. Uruchomienie Serwera
+	Należy uruchomić serwer z poziomu folderu backend następującą komendą:
+		node server
+
+
+Po wykonaniu wszystkich kroków aplikacja powinna być dostępna na porcie 5000. W celu odpalenia jej wystarczy przejść na link http://localhost:5000

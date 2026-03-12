@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: components/Harmonogram/KarmienieHarmonogram.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: components/Harmonogram/KarmienieHarmonogram.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import React from "react";
+import { useState, useEffect, useRef } from 'react';
+import { Link } from "react-router-dom";
+import Button from 'react-bootstrap/Button';
+import Table from 'react-bootstrap/Table';
+import '../../App.css';
+import KarmienieFormularz from "../Formularze/KarmienieFormularz.js";
+import UsunKarmienieFormularz from "../Formularze/UsunKarmienie.js";
+
+/**
+ * Tabela zawierająca harmonogram tygodnia karmień
+ * @param {string} mode Tryb wyświetlania Harmonogramu
+ */
+const KarmienieHarmonogram = (mode) => {
+
+    // VARIABLES
+    ///////////////////////////////////////////////////////
+    const dzienTygodnia = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela']
+    const [godzinyOtwarcia, setGodziny] = useState([]);
+    const [godziny, setTabelaGodziny] = useState(['09:00']);
+
+    const [plan, setPlan] = useState([]);
+    const [selectedCell, setSelected] = useState('09:00, Poniedziałek');
+    const [selectedEntries, setSelectedEntries] = useState([]);
+    const [editMode, setEditMode] = useState("");
+    const prevModeRef = useRef();
+
+    //modal
+    const [showForm, setShowForm] = useState(false);
+    const [showDeleteForm, setShowDeleteForm] = useState(false);
+
+    // FUNCTIONS
+    ///////////////////////////////////////////////////////
+
+    /** Funkcja pobierająca dane z backendu */
+    useEffect(() => {
+        fetch('/karmienia')
+            .then((res) => res.json())
+            .then((val) => {
+                setPlan(val.map(row => ({
+                    zwierze: `${row['Nazwa zwierzęcia']}`,
+                    pracownik: `${row.Imie} ${row.Nazwisko}`,
+                    godzina: row.Godzina,
+                    dzien: row.Dzien,
+                })));
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+            });
+        
+        fetch('/godziny')
+            .then(res => {
+                return res.json()
+            }).then(val => {
+
+                setGodziny(val)
+                
+                const g = val.map(entry => entry.godzina);
+                const minGodzina = Math.min(...g.map(godzina => parseInt(godzina.split(":")[0])));
+                const maxGodzina = Math.max(...g.map(godzina => parseInt(godzina.split(":")[0])));
+
+                const godzinyNew = [];
+                for (let i = minGodzina; i &lt;= maxGodzina; i++) {
+                    godzinyNew.push(`${i}:00`);
+                    godzinyNew.push(`${i}:30`);
+                }
+                godzinyNew.push(`${maxGodzina + 1}:00`);
+
+                setTabelaGodziny(godzinyNew);
+            });
+    }, []);
+
+    useEffect(() => {
+        if (prevModeRef.current !== mode.mode) {
+            setEditMode(mode.mode);
+        }
+    }, [mode]);
+
+    /**
+     * Zaznaczenie komórki
+     * @param {string} godzina Godzina reprezentowana komórke
+     * @param {string} dzien Dzien reprezentowanay przez komórke
+     */
+    const handleCellClick = (godzina, dzien) => {
+        const cellKey = `${godzina.padStart(5, '0')}, ${dzien}`;
+        if(godzinyOtwarcia.find(entry => entry.godzina === godzina.padStart(5, '0') + ':00' &amp;&amp; entry.dzien === dzien.toLowerCase())){
+            handleShow(cellKey)
+        }
+    };
+
+    /** Wciśnięcie usunięcia */
+    const handleDelete = (entries) => {
+        if(entries.length > 0){
+            handleShowDelete(entries)
+        }
+    };
+
+    //modal
+    function handleClose () {
+        setShowForm(false);
+    } 
+
+    function handleShow (cellKey) {
+        setSelected(cellKey);
+        setShowForm(true);
+    };
+
+    function handleCloseDelete () {
+        setShowDeleteForm(false);
+    } 
+
+    function handleShowDelete (entries) {
+        setSelectedEntries(entries);
+        setShowDeleteForm(true);
+    };
+
+    // RETURN
+    ///////////////////////////////////////////////////////
+    return (
+        &lt;div style={{
+            width: "90%",
+            margin: "0 auto",
+            borderCollapse: "collapse",
+        }}>
+            &lt;KarmienieFormularz data={selectedCell} show={showForm} onHide={handleClose}/>
+            &lt;UsunKarmienieFormularz data={selectedEntries} show={showDeleteForm} onHide={handleCloseDelete}/>
+
+            &lt;div>
+            &lt;Table striped bordered class="table">
+            
+            &lt;thead>
+                &lt;tr>
+                    &lt;th>Godzina&lt;/th>
+                    {dzienTygodnia.map((dzien, index) => (
+                        &lt;th>{dzien}&lt;/th>
+                    ))}
+                &lt;/tr>
+            &lt;/thead>
+    
+            &lt;tbody>
+            {godziny.map((godzina) => (
+                &lt;tr>
+                    &lt;th>{godzina}&lt;/th>
+                    {dzienTygodnia.map((dzien, idx) => {
+                        const entries = plan.filter(entry => entry.godzina === godzina + ':00' &amp;&amp; entry.dzien === dzien.toLowerCase());
+        
+                        return (
+                            &lt;td key={idx}
+                                className={
+                                    (editMode === "Dodaj") ?
+                                    ((godzinyOtwarcia.find(entry => entry.godzina === godzina.padStart(5, '0') + ':00' &amp;&amp; entry.dzien === dzien.toLowerCase())) ? "td_green" : "")
+                                    :
+                                    ((editMode === "Usun") ? (entries.length > 0 ? "td_red" : "") : "")
+                                }
+                                onClick={() => editMode === "Dodaj" ? handleCellClick(godzina, dzien)
+                                            : (editMode === "Usun" ? handleDelete(entries) : "")}>
+
+                                {entries.length > 1 ? (
+                                    &lt;select className="table_select">
+                                        {entries.map((entry, entryIdx) => (
+                                            &lt;option key={entryIdx}>
+                                                {entry.zwierze} - {entry.pracownik}
+                                            &lt;/option>
+                                        ))}
+                                    &lt;/select>
+                                ) : (
+                                    entries.length === 1 ? `${entries[0].zwierze} - ${entries[0].pracownik}` : ''
+                                )}
+                            &lt;/td>
+                        );
+                })}
+                &lt;/tr>
+            ))}
+            &lt;/tbody>
+    
+            &lt;/Table>
+            &lt;/div>
+
+            &lt;p>&lt;Button variant="primary" as={Link} to="/">Powrót&lt;/Button>&lt;/p>
+            
+        &lt;/div>
+    )
+}
+
+export default KarmienieHarmonogram;</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#App">App</a></li><li><a href="global.html#Archiwum">Archiwum</a></li><li><a href="global.html#EditFormularz">EditFormularz</a></li><li><a href="global.html#Formularz">Formularz</a></li><li><a href="global.html#Harmonogram">Harmonogram</a></li><li><a href="global.html#KarmienieFormularz">KarmienieFormularz</a></li><li><a href="global.html#KarmienieHarmonogram">KarmienieHarmonogram</a></li><li><a href="global.html#ListaHarmonogram">ListaHarmonogram</a></li><li><a href="global.html#Tabela">Tabela</a></li><li><a href="global.html#Topbar">Topbar</a></li><li><a href="global.html#UsunKarmienieFormularz">UsunKarmienieFormularz</a></li><li><a href="global.html#UsunPlanFormularz">UsunPlanFormularz</a></li><li><a href="global.html#Warning">Warning</a></li><li><a href="global.html#Zestawienie">Zestawienie</a></li><li><a href="global.html#ZmienGodziny">ZmienGodziny</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Sun Jan 12 2025 15:39:04 GMT+0100 (Central European Standard Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

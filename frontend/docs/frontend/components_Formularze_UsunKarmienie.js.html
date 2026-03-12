@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: components/Formularze/UsunKarmienie.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: components/Formularze/UsunKarmienie.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import React from "react";
+import { useState, useEffect } from "react";
+import Modal from 'react-bootstrap/Modal';
+import Button from 'react-bootstrap/Button';
+
+/**
+ * Formularz usuwania danych do Harmonogramu (tabela KarmieniePlan)
+ * @param {Object} data Dane zapełniające pola formularza
+ * @param {boolean} show Warunek wyświetlenia
+ * @param {function} onHide Funkcja ukrycia modal
+ */
+const UsunKarmienieFormularz = ({data, show, onHide}) => {
+
+    // VARIABLES
+    ///////////////////////////////////////////////////////
+    const [selectedEntry, setSelectedEntry] = useState(0);
+    const [entries, setEntries] = useState([{zwierze: '1', pracownik:'1', dzien: '1', godzina: '1'}]);
+
+    // FUNCTIONS
+    ///////////////////////////////////////////////////////
+    /** Ustawienie wybranego uwcześnie wpisu */
+    useEffect(() => {
+        setSelectedEntry(0);
+        if(data.length > 0){
+            setEntries(data)
+        }
+    }, [data]);
+
+    const handleEntryChange = (e) => {
+        setSelectedEntry(e.target.value);
+    };
+
+    /** Usunięcie danych z bazy */
+    function deleteData(){
+        fetch('/karmienie_plan', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(entries[selectedEntry])
+            })
+            .then(async res => {
+
+                const results = await res.json();
+                alert(JSON.stringify(results));
+    
+                if (res.ok) {
+                    window.location.reload();
+                    return true;
+                }
+    
+                return false;
+            })
+    }
+    
+    /** Wciśnięcie usunięcia */
+    function onDelete(){
+        deleteData();
+        onHide();
+    }
+    
+    // RETURN
+    ///////////////////////////////////////////////////////
+    return(
+        &lt;div className="modal_show">
+            &lt;Modal show={show} onHide={onHide}>
+
+            &lt;Modal.Header closeButton>
+                &lt;Modal.Title>Usun karmienie&lt;/Modal.Title>
+            &lt;/Modal.Header>
+
+            &lt;Modal.Body>
+            &lt;form id="feedingForm">
+
+            &lt;p>
+                &lt;select value={selectedEntry} onChange={handleEntryChange}>
+                    {data.map((d, id) => (
+                        &lt;option key={id} value={id}>
+                            {d.zwierze} - {d.pracownik}
+                        &lt;/option>
+                    ))}
+                &lt;/select>
+            &lt;/p>
+
+            &lt;p>
+                &lt;label>Wpis do usunięcia:&lt;br/>
+                {entries[selectedEntry].zwierze} - {entries[selectedEntry].pracownik}&lt;br/>
+                {entries[selectedEntry].dzien}, {entries[selectedEntry].godzina}
+                &lt;/label>
+            &lt;/p>
+
+            &lt;div style={{textAlign: 'right'}}>Czy na pewno chcesz usunąć ten wpis?&lt;/div>
+                
+            &lt;/form>
+            &lt;/Modal.Body>
+
+            &lt;Modal.Footer>
+                &lt;Button variant="secondary" onClick={onHide}>Anuluj&lt;/Button>
+                &lt;Button variant="secondary" onClick={onDelete}>Tak, usuń ten wpis&lt;/Button>
+            &lt;/Modal.Footer>
+
+            &lt;/Modal>
+        &lt;/div>
+    )
+}
+
+export default UsunKarmienieFormularz</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#App">App</a></li><li><a href="global.html#Archiwum">Archiwum</a></li><li><a href="global.html#EditFormularz">EditFormularz</a></li><li><a href="global.html#Formularz">Formularz</a></li><li><a href="global.html#Harmonogram">Harmonogram</a></li><li><a href="global.html#KarmienieFormularz">KarmienieFormularz</a></li><li><a href="global.html#KarmienieHarmonogram">KarmienieHarmonogram</a></li><li><a href="global.html#ListaHarmonogram">ListaHarmonogram</a></li><li><a href="global.html#Tabela">Tabela</a></li><li><a href="global.html#Topbar">Topbar</a></li><li><a href="global.html#UsunKarmienieFormularz">UsunKarmienieFormularz</a></li><li><a href="global.html#UsunPlanFormularz">UsunPlanFormularz</a></li><li><a href="global.html#Warning">Warning</a></li><li><a href="global.html#Zestawienie">Zestawienie</a></li><li><a href="global.html#ZmienGodziny">ZmienGodziny</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Sun Jan 12 2025 15:39:04 GMT+0100 (Central European Standard Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

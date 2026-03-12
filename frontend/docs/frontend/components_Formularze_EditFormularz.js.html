@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: components/Formularze/EditFormularz.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: components/Formularze/EditFormularz.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import React from "react";
+import { useState, useEffect } from 'react';
+import Modal from 'react-bootstrap/Modal';
+import Button from 'react-bootstrap/Button';
+
+/**
+ * Formularz edycji danych z tabeli
+ * @param {Object} fields Pola do wypełnienia
+ * @param {string} dataTable Typ danych pobieranych z backendu
+ * @param {Object} data Dane do edycji zapełniające pola do wypełnienia
+ * @param {boolean} show Warunek wyświetlenia
+ * @param {function} onHide Funkcja ukrycia modal
+ */
+const EditFormularz = ({fields, dataTable, data, show, onHide}) => {
+
+    // VARIABLES
+    ///////////////////////////////////////////////////////
+    const [formData, setFormData] = useState(
+        fields.slice(1).reduce((acc, field) => {
+            acc[field] = '';
+            return acc;
+        }, {})
+    );
+
+    // FUNCTIONS
+    ///////////////////////////////////////////////////////
+    /** Ustawienie pól na podstawie danych z bazy */
+    useEffect(() => {
+        setFormData(
+            fields.slice(1).reduce((acc, field) => {
+                acc[field] = data[field];
+                return acc;
+            }, {})
+        );
+    }, [data]);
+
+    /** Zmiana danych w polu */
+    function handleChange(e){
+        const { name, value } = e.target;
+        setFormData((prevData) => ({
+            ...prevData,
+            [name]: value ? value : '',
+        }));
+    }
+
+    /** Zmiana danych w bazie */
+    function editData(){
+        const dataToSend = fields.map((field) => (data[field]));
+
+        fetch('/' + dataTable, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(dataToSend)
+        })
+        .then(async res => {
+
+            const results = await res.json();
+            alert(JSON.stringify(results));
+
+            if (res.ok) {
+                window.location.reload();
+                return true;
+            }
+
+            return false;
+        })
+    }
+
+    /** Wciśnięcie zapisu */
+    function onSave(){
+        const res = editData();
+        if(res){
+            onHide();
+        }
+    }
+
+    // RETURN
+    ///////////////////////////////////////////////////////
+    return(
+        &lt;div className="modal_show">
+            &lt;Modal show={show} onHide={onHide}>
+
+            &lt;Modal.Header closeButton>
+                &lt;Modal.Title>Edytuj&lt;/Modal.Title>
+            &lt;/Modal.Header>
+
+            &lt;Modal.Body>
+            &lt;form>
+                {fields.slice(1).map((field, index) => (
+                    &lt;p key={index}>
+                        &lt;label style={{width: "200px", textAlign: "left"}}>
+                        {field}:&lt;br/>
+                        { field === "Ilość posiłków na tydzień" ? (
+                            &lt;input
+                                type="number"
+                                name={field}
+                                value={formData[field]}
+                                onChange={handleChange}
+                                min="1"
+                                step="1"
+                            />
+                        ) : (
+                            &lt;input
+                                type="text"
+                                name={field}
+                                value={formData[field]}
+                                onChange={handleChange}
+                            />
+                        )}
+                        &lt;/label>
+                    &lt;/p>
+                ))}
+            &lt;/form>
+            &lt;/Modal.Body>
+
+            &lt;Modal.Footer>
+                &lt;Button variant="secondary" onClick={onHide}>Anuluj&lt;/Button>
+                &lt;Button variant="secondary" onClick={onSave}>Zapisz&lt;/Button>
+            &lt;/Modal.Footer>
+
+            &lt;/Modal>
+        &lt;/div>
+    )
+}
+
+export default EditFormularz</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#App">App</a></li><li><a href="global.html#Archiwum">Archiwum</a></li><li><a href="global.html#EditFormularz">EditFormularz</a></li><li><a href="global.html#Formularz">Formularz</a></li><li><a href="global.html#Harmonogram">Harmonogram</a></li><li><a href="global.html#KarmienieFormularz">KarmienieFormularz</a></li><li><a href="global.html#KarmienieHarmonogram">KarmienieHarmonogram</a></li><li><a href="global.html#ListaHarmonogram">ListaHarmonogram</a></li><li><a href="global.html#Tabela">Tabela</a></li><li><a href="global.html#Topbar">Topbar</a></li><li><a href="global.html#UsunKarmienieFormularz">UsunKarmienieFormularz</a></li><li><a href="global.html#UsunPlanFormularz">UsunPlanFormularz</a></li><li><a href="global.html#Warning">Warning</a></li><li><a href="global.html#Zestawienie">Zestawienie</a></li><li><a href="global.html#ZmienGodziny">ZmienGodziny</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Sun Jan 12 2025 15:39:04 GMT+0100 (Central European Standard Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

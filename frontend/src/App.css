@@ -1,0 +1,209 @@
+.App {
+  text-align: center;
+}
+
+.App-logo {
+  height: 40vmin;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .App-logo {
+    animation: App-logo-spin infinite 20s linear;
+  }
+}
+
+.App-header {
+  background-color: #282c34;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(10px + 2vmin);
+  color: white;
+}
+
+.App-link {
+  color: #61dafb;
+}
+
+@keyframes App-logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*------------------------------------------------*/
+.okno {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin-top: 60px;
+  margin-left: 80px;
+  padding: 20px;
+}
+
+.okno-no-sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin-top: 60px;
+  padding: 20px;
+}
+
+/*------------------------------------------------*/
+/* TABELE */
+/*------------------------------------------------*/
+
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.table_select {
+  width: 100%;
+  border: none;
+  background: none;
+}
+
+.table_select:focus, .form-control:focus{
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+
+.table_invisible {
+  display: inline-block;
+  border: 1px solid #ccc;
+  padding: 20px;
+  border-radius: 8px;
+  margin: 20px auto;
+  background-color: #f2f2f2;
+}
+
+.table_invisible table {
+  border-collapse: collapse;
+  width: auto;
+}
+
+.table_invisible th,
+.table_invisible td {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+
+
+th {
+  background-color: #91818A !important;
+  color: #FAF8D4 !important;
+} 
+
+td {
+  vertical-align: middle;
+}
+
+.table td:hover {
+  background-color: #cfcfcf !important;
+}
+
+.td_green {
+  background-color: #deeedd !important;
+}
+
+.td_red{
+  background-color: #e9b9b9 !important;
+}
+
+.td_selected {
+  background-color: #b4d6d3 !important;
+  border: 3px #4e5a83 !important;
+}
+
+/*------------------------------------------------*/
+/* NAVBAR */
+/*------------------------------------------------*/
+.navbar {
+  height: 60px;
+}
+
+.navbar-custom {
+  background-color: #91818A !important;
+  
+}
+
+.ps-menu-label {
+  color: #70646b;
+  font-weight: bold;
+}
+
+.navbar-custom .navbar-brand,
+.navbar-custom .navbar-text {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.dropdown-menu {
+  background-color: #91818A !important;
+}
+
+/*------------------------------------------------*/
+/* MODAL */
+/*------------------------------------------------*/
+.modal_show {
+  display: block;
+  position: inherit;
+  background-color: #EBDCCB;
+}
+
+/*------------------------------------------------*/
+/* SELECT */
+/*------------------------------------------------*/
+.form-select {
+  background-color: #91818A;
+  color: rgba(255, 255, 255);
+}
+
+/*------------------------------------------------*/
+/* BUTTONS */
+/*------------------------------------------------*/
+.btn-primary {
+  background-color: #91818A;
+  border-color: #B2A3B5;
+  width: 280px;
+}
+
+.btn-primary:hover {
+  background-color: #72666d;
+  border-color: #736975;
+}
+
+.btn-secondary {
+  background-color: #91818A;
+  border-color: #B2A3B5;
+}
+
+.btn-secondary:hover {
+  background-color: #72666d;
+  border-color: #736975;
+}
+
+/*------------------------------------------------*/
+/* DATA BOX */
+/*------------------------------------------------*/
+
+.data_box {
+  background-color: #91818A;
+  border-color: 2px #B2A3B5;
+
+  width: 100%;
+  padding: 10px;
+  margin: 5px;
+}

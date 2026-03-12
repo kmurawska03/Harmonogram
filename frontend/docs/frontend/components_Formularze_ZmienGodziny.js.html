@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: components/Formularze/ZmienGodziny.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: components/Formularze/ZmienGodziny.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import Button from 'react-bootstrap/Button';
+import '../../App.css';
+
+/** Formularz zmiany godzin otwarcia */
+const ZmienGodziny = () => {
+
+    // VARIABLES
+    ///////////////////////////////////////////////////////
+    const dniTygodnia = ["poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota", "niedziela"];
+    const [godziny, setGodziny] = useState(
+        dniTygodnia.reduce((acc, dzien) => ({ ...acc, [dzien]: ["09:00:00", "09:00:00"] }), {})
+    );
+    const [czyOtwarte, setCzyOtwarte] = useState(
+        dniTygodnia.reduce((acc, dzien) => ({ ...acc, [dzien]: true }), {})
+    );
+
+    // FUNCTIONS
+    ///////////////////////////////////////////////////////
+    /**
+     * Zaokrąglanie do najbliższej odpowiedniej godziny (9:00, 9:30 etc)
+     * @param {string} timeString Podana godzina
+     */
+    const roundToNearestHalfHour = (timeString) => {
+        const [hours, minutes] = timeString.split(":").map(Number);
+        const totalMinutes = hours * 60 + minutes;
+
+        const roundedMinutes = Math.round(totalMinutes / 30) * 30;
+        const roundedHours = Math.floor(roundedMinutes / 60);
+        const roundedMinutesFinal = roundedMinutes % 60;
+
+        return `${String(roundedHours).padStart(2, "0")}:${String(roundedMinutesFinal).padStart(2, "0")}`;
+    };
+
+    /** Podranie danych odnośnie aktualnych godzin otwarcia */
+    useEffect(() => {
+        fetch('/godziny_otwarcia')
+            .then(response => response.json())
+            .then(data => {
+                const fetchedGodziny = dniTygodnia.reduce((acc, dzien) => {
+                    if (data[dzien]) {
+                        let start_time = data[dzien][0] || "09:00:00";
+                        let end_time = data[dzien][data[dzien].length - 1] || "09:00:00";
+                        const [h, m] = end_time.split(':').map(Number);
+                        const newEndTime = new Date(0, 0, 0, h, m + 30, 0);
+                        end_time = `${String(newEndTime.getHours()).padStart(2, '0')}:${String(newEndTime.getMinutes()).padStart(2, '0')}:00`;
+
+                        if (start_time === end_time) {
+                            acc[dzien] = ["09:00:00", "09:00:00"];
+                            setCzyOtwarte(prev => ({ ...prev, [dzien]: false }));
+                        } else {
+                            acc[dzien] = [start_time, end_time];
+                        }
+                    } else {
+                        acc[dzien] = ["09:00:00", "09:00:00"];
+                        setCzyOtwarte(prev => ({ ...prev, [dzien]: false }));
+                    }
+                    return acc;
+                }, {});
+
+                setGodziny(fetchedGodziny);
+            })
+            .catch((error) => {
+                console.error("Błąd przy pobieraniu godzin otwarcia:", error);
+            });
+    }, []);
+
+    const handleChange = (dzien, index, value) => {
+        const roundedValue = roundToNearestHalfHour(value);
+
+        setGodziny((prev) => ({
+            ...prev,
+            [dzien]: prev[dzien].map((g, i) => (i === index ? roundedValue : g)),
+        }));
+    };
+
+    const handleCheckboxChange = (dzien) => {
+        setCzyOtwarte((prev) => ({
+            ...prev,
+            [dzien]: !prev[dzien],
+        }));
+    };
+
+    /** Przesłanie sformatowanych danych do bazy {dzine_tygodnia: [godzina_otwarcia, godzina_zamkniecia]}*/
+    const handleSubmit = () => {
+        const dataToSend = dniTygodnia.reduce((acc, dzien) => {
+            if (czyOtwarte[dzien]) {
+                acc[dzien] = godziny[dzien];
+            } else {
+                acc[dzien] = ["09:00:00", "09:00:00"];
+            }
+            return acc;
+        }, {});
+
+        fetch('/godziny_otwarcia', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(dataToSend)
+        })
+        .then(async res => {
+
+            const results = await res.json();
+            alert(JSON.stringify(results));
+
+            if (res.ok) {
+                window.location.reload();
+                return true;
+            }
+
+            return false;
+        })
+    };
+
+    // RETURN
+    ///////////////////////////////////////////////////////
+    return (
+        &lt;div>
+            &lt;table className="table_invisible">
+                &lt;thead>
+                    &lt;tr>
+                        &lt;th>Dzień&lt;/th>
+                        &lt;th>Godzina otwarcia&lt;/th>
+                        &lt;th>Godzina zamknięcia&lt;/th>
+                        &lt;th>Czy otwarte&lt;/th>
+                    &lt;/tr>
+                &lt;/thead>
+                &lt;tbody>
+                    {dniTygodnia.map((dzien) => (
+                        &lt;tr key={dzien}>
+                            &lt;td>{dzien}&lt;/td>
+                            &lt;td>
+                                &lt;input
+                                    type="time"
+                                    value={godziny[dzien] ? godziny[dzien][0] : "09:00:00"}
+                                    onChange={(e) => handleChange(dzien, 0, e.target.value)}
+                                    disabled={!czyOtwarte[dzien]}
+                                />
+                            &lt;/td>
+                            &lt;td>
+                                &lt;input
+                                    type="time"
+                                    value={godziny[dzien] ? godziny[dzien][1] : "09:00:00"}
+                                    onChange={(e) => handleChange(dzien, 1, e.target.value)}
+                                    disabled={!czyOtwarte[dzien]}
+                                />
+                            &lt;/td>
+                            &lt;td style={{ textAlign: "center" }}>
+                                &lt;input
+                                    type="checkbox"
+                                    checked={czyOtwarte[dzien]}
+                                    onChange={() => handleCheckboxChange(dzien)}
+                                />
+                            &lt;/td>
+                        &lt;/tr>
+                    ))}
+                &lt;/tbody>
+            &lt;/table>
+
+            &lt;p>&lt;Button variant="primary" onClick={handleSubmit}>Zapisz godziny&lt;/Button>&lt;/p>
+            &lt;p>&lt;Button variant="primary" as={Link} to="/">Powrót&lt;/Button>&lt;/p>
+        &lt;/div>
+    );
+};
+
+
+export default ZmienGodziny;
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#App">App</a></li><li><a href="global.html#Archiwum">Archiwum</a></li><li><a href="global.html#EditFormularz">EditFormularz</a></li><li><a href="global.html#Formularz">Formularz</a></li><li><a href="global.html#Harmonogram">Harmonogram</a></li><li><a href="global.html#KarmienieFormularz">KarmienieFormularz</a></li><li><a href="global.html#KarmienieHarmonogram">KarmienieHarmonogram</a></li><li><a href="global.html#ListaHarmonogram">ListaHarmonogram</a></li><li><a href="global.html#Tabela">Tabela</a></li><li><a href="global.html#Topbar">Topbar</a></li><li><a href="global.html#UsunKarmienieFormularz">UsunKarmienieFormularz</a></li><li><a href="global.html#UsunPlanFormularz">UsunPlanFormularz</a></li><li><a href="global.html#Warning">Warning</a></li><li><a href="global.html#Zestawienie">Zestawienie</a></li><li><a href="global.html#ZmienGodziny">ZmienGodziny</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Sun Jan 12 2025 15:39:04 GMT+0100 (Central European Standard Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>
